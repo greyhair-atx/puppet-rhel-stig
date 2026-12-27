@@ -91,6 +91,29 @@ Merging is per key, not a wholesale merge of YAML documents:
   strategy to `deep` in environment data. Do not enable deep merge globally:
   some arrays intentionally replace inherited values.
 
+## STIG package exceptions
+
+Set `stigs::packages::package_overrides` in the narrowest applicable Hiera file.
+For example, place this in `data/node/pc01.example.test.yaml` for one host or
+`data/role/workstation.yaml` for that role.
+
+```yaml
+stigs::packages::package_overrides:
+  pcsc-lite:
+    ensure: absent
+```
+
+On RHEL 9 and 10, this is a valid package override but fails compilation under
+`stigs::main` while the catalog still requires `pcscd.service` or
+`pcscd.socket`, respectively. A package-only classification can remove it
+when no assigned feature requires it. Keeping the full baseline with this
+exception requires a role-specific change to unit policy. The current module
+has no Hiera parameter for individual service overrides. RHEL 8 does not
+include `pcsc-lite` in the STIG package override map.
+
+The [package and service policy manual](doc/Puppet_STIG_Package_Service_Policy_RHEL8-10.pdf)
+shows how to inspect the effective override and diagnose the compile error.
+
 ## Modules and migration
 
 Both module-level `hiera.yaml` files now read only their `data/common.yaml`.

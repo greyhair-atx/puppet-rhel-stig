@@ -81,6 +81,12 @@ configurations, branding, logrotate, timers, helpers, and STIG assets.
 Templates and generated `content` resources continue to render their data;
 configure those through Hiera.
 
+For the firewalld `drop` zone on RHEL 10, use
+`modules/stigs/files/firewalld/zones/drop.xml.10.A1.workstation` to scope
+an override to the `workstation` role on network `A1`. The override supplies
+the whole zone file, including any SSH, ICMP, and site-specific rules it needs.
+See the [firewalld manual](doc/Puppet_STIG_Firewalld_Drop_Zone_RHEL9-10.pdf).
+
 ## Hiera settings
 
 Environment Hiera controls class assignment and settings through node, project,
@@ -101,9 +107,8 @@ Before deploying, rename existing overrides for their intended network:
 Old unscoped node/project/role overrides are no longer selected as those tiers.
 Review legacy suffixes that happen to equal a network name: they now identify
 that network's default. Existing OS-specific overrides such as `auditd.conf.9.A1` stay in place. A generic override such as `auditd.conf.A1` now applies across releases. For RHEL 10, overrides of the session lock, certificate verification, or reverse-path filter previously named `.9.<network>...` must be copied to `.10.<network>...` or renamed without the OS suffix if intended for both releases. Shared source assets stay in place. See
-[HIERA.md](HIERA.md) for environment data migration. No production network identities or override
-contents are invented by this change. PDF guides and ZIP snapshots remain
-historical artifacts; these Markdown guides describe the current source.
+[HIERA.md](HIERA.md) for environment data migration and the
+[manual index](doc/README.md) for current operator guides.
 
 ## Validation
 

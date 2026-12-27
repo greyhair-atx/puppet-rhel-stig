@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="DROP">
+  <short>Drop</short>
+  <description>Unsolicited incoming network packets are dropped. Incoming packets that are related to outgoing network connections are accepted. Outgoing network connections are allowed.</description>
+  <service name="ssh"/>
+  <icmp-block name="echo-reply"/>
+  <icmp-block name="echo-request"/>
+  <icmp-block name="time-exceeded"/>
+  <icmp-block name="port-unreachable"/>
+  <icmp-block name="fragmentation-needed"/>
+  <icmp-block name="packet-too-big"/>
+  <icmp-block-inversion/>
+  <forward/>
+</zone>

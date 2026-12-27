@@ -21,6 +21,8 @@ class stigs::packages (
     'ensure' => Enum['installed', 'absent'],
   }]] $package_overrides = {},
 ) {
+  include stigs::policy
+
   $common_packages = {
     'aide'            => { ensure => installed },
     'audit'           => { ensure => installed },
@@ -103,13 +105,13 @@ class stigs::packages (
       fail("stigs::packages package_overrides contains packages without defaults for this OS: ${unknown_packages}")
     }
 
-    $default_packages.each |String $package_name, Hash $default_attributes| {
+    $managed_packages = $default_packages.map |String $package_name, Hash $default_attributes| {
       $override_attributes = $package_overrides[$package_name] ? {
         undef   => {},
         default => $package_overrides[$package_name],
       }
       $effective_attributes = $default_attributes + $override_attributes
-      package { $package_name: * => $effective_attributes }
+      custom::ensure_package($package_name, $effective_attributes['ensure'])
     }
   }
 }

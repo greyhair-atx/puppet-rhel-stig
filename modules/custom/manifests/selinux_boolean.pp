@@ -23,11 +23,7 @@ class custom::selinux_boolean (
       if $package_name in $custom::rpm_install::xrpms {
         fail("custom::selinux_boolean requires ${package_name}; it cannot be in custom::rpm_install::xrpms")
       }
-      if !($package_name in $custom::rpm_install::rpms) {
-        package { $package_name:
-          ensure => installed,
-        }
-      }
+      custom::ensure_package($package_name, 'installed')
     }
 
     file { 'custom SELinux boolean helper':

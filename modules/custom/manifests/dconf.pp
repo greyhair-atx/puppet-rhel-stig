@@ -1,15 +1,7 @@
 # @summary
-#   Creates the shared dconf directories and refresh command used by this module.
+#   Creates the GDM dconf directories and refresh command used by this module.
 class custom::dconf {
-  file { 'custom dconf directory':
-    ensure => directory,
-    path   => '/etc/dconf',
-  }
-
-  file { 'custom dconf database directory':
-    ensure => directory,
-    path   => '/etc/dconf/db',
-  }
+  include custom::dconf::directories
 
   file { 'custom gdm dconf directory':
     ensure => directory,
@@ -19,16 +11,6 @@ class custom::dconf {
   file { 'custom gdm dconf locks directory':
     ensure => directory,
     path   => '/etc/dconf/db/gdm.d/locks',
-  }
-
-  file { 'custom local dconf directory':
-    ensure => directory,
-    path   => '/etc/dconf/db/local.d',
-  }
-
-  file { 'custom local dconf locks directory':
-    ensure => directory,
-    path   => '/etc/dconf/db/local.d/locks',
   }
 
   exec { 'update custom dconf databases':

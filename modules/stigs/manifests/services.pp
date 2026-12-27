@@ -10,6 +10,8 @@
 #   V-280094, V-280956, V-280959, V-280963, V-280970, V-280973, V-280984, V-280994
 #   V-281002, V-281096, V-281290, V-281299, V-281320, V-281322, V-281323
 class stigs::services {
+  include stigs::policy
+
   $common_services = {
     'auditd.service'      => { ensure => running, enable => true },
     'ctrl-alt-del.target' => { enable => false, masked => true },
@@ -47,11 +49,13 @@ class stigs::services {
     default => {},
   }
   if $facts['os']['release']['major'] =~ /^(8|9|10)$/ {
-    ($common_services + $release_services).each |String $service_name, Hash $attributes| {
+    $services = assert_type(Hash[String[1], Stigs::UnitState], $common_services + $release_services)
+    $services.each |String $service_name, Stigs::UnitState $attributes| {
       if $attributes['masked'] {
         exec { "mask ${service_name}":
           command => "/usr/bin/systemctl mask --now ${service_name}",
           unless  => "/usr/bin/systemctl is-enabled ${service_name} | /usr/bin/grep -qx masked",
+          tag     => 'stigs_service_mask',
         }
       } else {
         service { $service_name: * => $attributes }
@@ -91,13 +95,8 @@ class stigs::services {
     onlyif      => '/usr/bin/test -x /usr/sbin/rsyslogd',
   }
   exec { 'reload sshd configuration':
-    command     => "/bin/sh -c '/usr/sbin/sshd -t && /usr/bin/systemctl reload sshd.service'",
+    command     => "/bin/sh -c '/usr/sbin/sshd -t && /usr/bin/systemctl try-reload-or-restart sshd.service'",
     refreshonly => true,
     onlyif      => '/usr/bin/test -x /usr/sbin/sshd',
-  }
-  exec { 'validate and restart sssd':
-    command     => "/bin/sh -c '/usr/sbin/sssctl config-check && /usr/bin/systemctl try-restart sssd.service'",
-    refreshonly => true,
-    onlyif      => '/usr/bin/test -x /usr/sbin/sssctl',
   }
 }

@@ -97,6 +97,13 @@ before promoting the changes. Each web edit is a commit that the next update
 may deploy; for changes spanning several files, prepare them on a temporary
 branch and merge the completed change into test together.
 
+For package overrides, compile with the intended node's facts and Hiera data
+in test. Resolve any package or unit conflicts listed by the catalog check
+before promotion. For firewall or PAM changes, confirm a new SSH connection,
+OpenVox agent access, and the applicable Centrify and local recovery logins on
+a test node. The [operator manuals](doc/README.md#stig-operator-guides) list
+the checks for each feature.
+
 ## 4. Promote test to corp
 
 In Gitea:

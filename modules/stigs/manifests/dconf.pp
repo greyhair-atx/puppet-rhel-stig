@@ -11,22 +11,7 @@
 #   V-281280, V-281281, V-281282, V-281284, V-281285, V-281286, V-281287, V-281291
 #   V-281292
 class stigs::dconf {
-  file { 'stig directory /etc/dconf':
-    ensure => directory,
-    path   => '/etc/dconf',
-  }
-  file { 'stig directory /etc/dconf/db':
-    ensure => directory,
-    path   => '/etc/dconf/db',
-  }
-  file { 'stig directory /etc/dconf/db/local.d':
-    ensure => directory,
-    path   => '/etc/dconf/db/local.d',
-  }
-  file { 'stig directory /etc/dconf/db/local.d/locks':
-    ensure => directory,
-    path   => '/etc/dconf/db/local.d/locks',
-  }
+  include custom::dconf::directories
   file { 'stig /etc/dconf/db/local.d/00-screensaver':
     ensure       => file,
     path         => '/etc/dconf/db/local.d/00-screensaver',

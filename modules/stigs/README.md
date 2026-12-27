@@ -22,12 +22,32 @@ The compatibility entry point below applies the same catalog:
 include stigs
 ```
 
+## Authentication and management access
+
+OpenVox owns the PAM files directly on this deployment. Centrify provides Active
+Directory login, so keep the site-approved Centrify integration in the managed
+PAM stack. The shipped PAM stack defaults to local authentication and has
+optional SSSD rules.
+
+The SSSD class deploys `/etc/sssd/sssd.conf` and the certificate-verification
+drop-in for STIG review without activating or reloading SSSD. OpenVox rejects a
+change to the main file if SSSD is running or the existing file defines an SSSD
+domain.
+
+On RHEL 9 and 10, the firewalld class installs `/etc/firewalld/zones/drop.xml`
+before setting `drop` as the default zone. The supplied zone allows standard
+SSH and the listed ICMP types, including ping, and enables intra-zone forwarding.
+OpenVox reloads an active firewall when either file changes. A replaced zone
+file is backed up as `drop.xml.puppet-bak`. Use a site-specific source override
+to keep additional rules for this zone. Interfaces or sources assigned to a
+different zone follow that zone's rules.
+
 ## Whole-file ownership
 
 Every file represented under `files/` is authoritative. Puppet replaces the
-entire destination file with the module asset; it does not edit individual
-lines. Settings that existed on a node but are absent from an asset are
-removed. Review site-specific settings before deployment, especially:
+entire destination file with the module asset after any applicable validation.
+Settings that existed on a node but are absent from an asset are removed.
+Review site-specific settings before deployment, especially:
 
 - `/etc/ssh/sshd_config`
 - `/etc/login.defs`
@@ -47,10 +67,9 @@ selected in the same functional manifest using
 guarded by that same fact; separate OS-specific manifests are not used.
 
 RHEL 10 uses `.10` assets where its complete content differs and shared
-unnumbered assets where it is identical, selected in the same functional
-manifests as RHEL 8 and RHEL 9. The RHEL 10 branches manage only the reviewed
-files; the package, service-state, and permission resources remain guarded for
-RHEL 8/9. Review and parameterize the site-specific values documented in
+unnumbered assets where it is identical. The functional manifests select
+release-specific files, packages, service states, and permission resources for
+RHEL 8, 9, and 10. Review the site-specific values documented in
 `RHEL10_V1R2_FILE_REVIEW.md`, especially the preserved `logcollector` rsyslog
 endpoint, before deployment.
 
@@ -65,8 +84,8 @@ missing-value behavior, and migration from the old suffix-based overrides.
 
 ## Package-state overrides
 
-`stigs::packages` retains its current RHEL 8 and RHEL 9 package states as the
-defaults. A Hiera entry can explicitly replace `ensure` with `installed` or
+`stigs::packages` supplies package defaults for RHEL 8, 9, and 10. A Hiera
+entry can explicitly replace `ensure` with `installed` or
 `absent`, including reversing the module default. Package override data is
 deep-merged across matching files in the environment's `hiera.yaml` order:
 node, project, role, region, zone, network, environment defaults, then common in the supplied hierarchy.
@@ -82,17 +101,37 @@ stigs::packages::package_overrides:
     ensure: installed
 ```
 
-To reverse an installed default, explicitly select `absent`:
+A package can be shared with `custom::rpm_install` or
+`custom::selinux_boolean` when their requested states agree. To reverse an
+installed default, explicitly select `absent`.
 
 ```yaml
 stigs::packages::package_overrides:
-  usbguard:
+  postfix:
     ensure: absent
 ```
 
 Overrides may target only packages in the effective default map for the
 node's OS; unknown names fail catalog compilation instead of being silently
 ignored. The class manages package state on RHEL 8, RHEL 9, and RHEL 10.
+
+### Catalog policy validation
+
+After resolving Hiera and evaluating the selected classes and resource
+overrides, OpenVox checks the effective package and unit policy. It rejects
+removing a package required by an enabled or running unit, a managed file or
+its validator, or an exec with a declared package requirement. It also rejects
+activating a masked unit and enabling or running a mapped socket whose target
+is stopped or masked.
+
+For example, setting `usbguard` to `absent` with `stigs::main` fails because
+that catalog requires `usbguard.service`. A package-only catalog can request
+the removal. Compile errors list the affected resources together so the
+package override or feature assignment can be corrected.
+
+The [STIG operator manuals](../../doc/README.md#stig-operator-guides) cover
+package exceptions, the firewalld drop zone, and the PAM, SSSD, and
+configuration validation workflow.
 
 ## File-permission overrides
 

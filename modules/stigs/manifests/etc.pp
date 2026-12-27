@@ -229,6 +229,8 @@ class stigs::etc {
         source       => stigs::source_candidates('puppet:///modules/stigs/etc/rsyslog.conf'),
         sourceselect => 'first',
         validate_cmd => '/usr/sbin/rsyslogd -N1 -f %',
+        require      => Package['rsyslog', 'rsyslog-gnutls'],
+        before       => Service['rsyslog.service'],
         notify       => Exec['reload rsyslog configuration'],
       }
     }
@@ -246,6 +248,7 @@ class stigs::etc {
         source       => stigs::source_candidates('puppet:///modules/stigs/etc/sudoers'),
         sourceselect => 'first',
         validate_cmd => '/usr/sbin/visudo -cf %',
+        require      => Package['sudo'],
       }
   }
 }

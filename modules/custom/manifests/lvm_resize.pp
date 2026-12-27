@@ -29,7 +29,7 @@ class custom::lvm_resize (
     }
   }
 
-  $partitions.each |Struct $partition| {
+  $partitions.each |$partition| {
     $mount = $partition['mount']
     if !($mount in $facts['mountpoints']) {
       fail("custom::lvm_resize cannot find mount point '${mount}' in the mountpoints fact")
@@ -56,14 +56,14 @@ class custom::lvm_resize (
     sourceselect => 'first',
   }
 
-  $partitions_needing_resize = $partitions.filter |Struct $partition| {
+  $partitions_needing_resize = $partitions.filter |$partition| {
     $mount = $partition['mount']
     $target_gib = Integer(regsubst($partition['size'], '[Gg]$', ''))
     $target_bytes = $target_gib * 1024 * 1024 * 1024
     $facts['mountpoints'][$mount]['size_bytes'] < $target_bytes
   }
 
-  $partition_arguments = $partitions.map |Struct $partition| {
+  $partition_arguments = $partitions.map |$partition| {
     "${partition['mount']} ${partition['size']}"
   }.join(' ')
 

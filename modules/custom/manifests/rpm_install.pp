@@ -23,14 +23,10 @@ class custom::rpm_install (
   }
 
   $rpms.each |String[1] $rpm| {
-    package { $rpm:
-      ensure => installed,
-    }
+    custom::ensure_package($rpm, 'installed')
   }
 
   $xrpms.each |String[1] $rpm| {
-    package { $rpm:
-      ensure => absent,
-    }
+    custom::ensure_package($rpm, 'absent')
   }
 }

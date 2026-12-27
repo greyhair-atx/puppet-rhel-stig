@@ -18,7 +18,8 @@ include custom::classification_banner
 
 The two classes are independent. Include either one or both, as needed. Each
 class declares the shared `custom::dconf` class when graphical management is
-enabled.
+enabled. `custom::dconf::directories` owns the shared dconf directories for
+both the graphical and STIG classes.
 
 The module manages graphical resources only when the `custom_gui` fact is
 true. The fact requires an X11 or Wayland session definition together with a
@@ -95,6 +96,12 @@ Both arrays use a unique merge across the Hiera hierarchy. Packages in `rpms`
 are installed and packages in `xrpms` are removed. A package cannot appear in
 both arrays. The configured package repositories must provide each package
 listed in `rpms`.
+
+Custom and STIG classes reuse an existing package resource when the requested
+states agree. To change a STIG default, use
+`stigs::packages::package_overrides` at the applicable Hiera level. The
+[package and service policy manual](../../doc/Puppet_STIG_Package_Service_Policy_RHEL8-10.pdf)
+explains conflicts with services and configuration prerequisites.
 
 ## Controlled hosts
 
@@ -255,9 +262,9 @@ an entry from the effective configuration leaves that boolean unmanaged; it
 does not reset its existing value.
 
 The class installs `libselinux-utils`, `policycoreutils`, and
-`policycoreutils-python-utils` when it has booleans to manage. It reuses package
-declarations from `custom::rpm_install` and rejects those packages in `xrpms`.
-No external Puppet module is required.
+`policycoreutils-python-utils` when it has booleans to manage. It can share
+their package declarations with `custom::rpm_install` and `stigs::packages`.
+A conflicting removal fails compilation.
 
 The helper checks both active and saved values with `semanage boolean --list`
 and runs `setsebool -P` only when either differs. Settings persist across reboots.
@@ -297,8 +304,8 @@ that the group has enough free space for all required growth. The resize uses
 
 ## PDF documentation
 
-Landscape PDF guides for every custom class are in the repository's `doc`
-directory. Regenerate them after module changes with:
+The [manual index](../../doc/README.md) lists the custom and STIG landscape PDF
+guides. Regenerate them after module changes with:
 
 ```powershell
 .\tools\generate_custom_module_docs.ps1

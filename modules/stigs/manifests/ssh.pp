@@ -41,6 +41,11 @@ class stigs::ssh {
       }
     }
     '10': {
+      exec { 'generate initial SSH host keys':
+        command => '/usr/bin/systemctl start sshd-keygen.target',
+        unless  => '/usr/sbin/sshd -t',
+        require => Package['openssh-server'],
+      }
       file { 'stig /etc/ssh/sshd_config':
         ensure       => file,
         path         => '/etc/ssh/sshd_config',
@@ -50,6 +55,8 @@ class stigs::ssh {
         source       => stigs::source_candidates('puppet:///modules/stigs/ssh/sshd_config'),
         sourceselect => 'first',
         validate_cmd => '/usr/sbin/sshd -t -f %',
+        require      => Exec['generate initial SSH host keys'],
+        before       => Service['sshd.service'],
         notify       => Exec['reload sshd configuration'],
       }
     }

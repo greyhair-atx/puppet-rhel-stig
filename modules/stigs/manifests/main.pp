@@ -9,6 +9,7 @@ class stigs::main {
   include stigs::dconf
   include stigs::dnf
   include stigs::etc
+  include stigs::packages
   include stigs::firewalld
   include stigs::gdm
   include stigs::modprobe_d
@@ -24,9 +25,14 @@ class stigs::main {
   include stigs::systemd
   include stigs::systemd_units
   include stigs::usbguard
-  include stigs::packages
   include stigs::services
 
   Class['stigs::security'] -> Class['stigs::pam']
-  Class['stigs::packages'] -> Class['stigs::services']
+  $stigs::packages::managed_packages -> Class['stigs::services']
+
+  if $facts['os']['release']['major'] =~ /^(9|10)$/ {
+    Exec['reload STIG firewalld configuration']
+    -> Service['firewalld.service']
+    -> Exec['allow SSH in the runtime firewalld drop zone']
+  }
 }

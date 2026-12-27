@@ -67,11 +67,12 @@ ruby tools/test_stig_sources.rb
 ruby tools/test_environment_hiera.rb
 ruby tools/test_environment_layout.rb
 ruby tools/test_selinux_boolean.rb
+ruby tools/test_catalog_integration.rb
 ```
 
-PDF usage guides are in `doc/`. For transfer to the remote network, use a ZIP
-of the complete current repository. Obsolete individual module ZIPs and the
-duplicate root-level PDF are no longer included.
+The [manual index](doc/README.md) lists the PDF guides for the STIG and custom
+modules. For transfer to the remote network, use a ZIP of the complete
+repository.
 
 The deployed Puppet modules do not require Ansible. Source STIG packages under
 `ansible/` are optional, ignored development inputs, not part of this repository's

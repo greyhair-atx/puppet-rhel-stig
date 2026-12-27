@@ -97,10 +97,8 @@ class custom::classification_banner (
 
     contain custom::dconf
 
-    package { 'gnome-shell-extension-classification-banner':
-      ensure => installed,
-      notify => Exec['update custom dconf databases'],
-    }
+    custom::ensure_package('gnome-shell-extension-classification-banner', 'installed')
+    ~> Exec['update custom dconf databases']
 
     file { 'custom gdm classification banner':
       ensure  => file,
